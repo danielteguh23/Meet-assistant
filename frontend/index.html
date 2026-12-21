@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Meet Assistant: Live Caption &amp; Reply Overlay</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #0F172A;
+      --bg-app-glow-1: rgba(56, 189, 248, 0.11);
+      --bg-app-glow-2: rgba(74, 222, 128, 0.06);
+      --bg-surface: rgba(15, 23, 42, 0.82);
+      --bg-header: rgba(15, 23, 42, 0.82);
+      --bg-elevated: rgba(30, 41, 59, 0.56);
+      --bg-control: rgba(255, 255, 255, 0.06);
+      --bg-control-hover: rgba(255, 255, 255, 0.11);
+      --bg-control-active: rgba(255, 255, 255, 0.15);
+      --bg-latest: rgba(15, 23, 42, 0.88);
+      --bg-translation: rgba(56, 189, 248, 0.08);
+      --bg-track: rgba(2, 6, 23, 0.42);
+      --bg-pill: rgba(255, 255, 255, 0.06);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-default: rgba(255, 255, 255, 0.14);
+      --border-control: rgba(255, 255, 255, 0.16);
+      --border-control-hover: rgba(56, 189, 248, 0.48);
+      --border-latest: rgba(56, 189, 248, 0.36);
+
+      --accent: #38BDF8;
+      --accent-solid: #38BDF8;
+      --accent-solid-end: #0EA5E9;
+      --accent-hover: #7DD3FC;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-ink: #082F49;
+
+      --status-live: #4ADE80;
+      --status-live-soft: rgba(74, 222, 128, 0.14);
+      --status-live-border: rgba(74, 222, 128, 0.3);
+      --status-busy: #38BDF8;
+      --status-busy-soft: rgba(56, 189, 248, 0.14);
+      --status-busy-border: rgba(56, 189, 248, 0.3);
+      --status-paused: #94A3B8;
+      --status-paused-soft: rgba(148, 163, 184, 0.12);
+
+      --bg-error: rgba(127, 29, 29, 0.3);
+      --text-error: #FCA5A5;
+      --border-error: rgba(248, 113, 113, 0.4);
+
+      --bg-copied: rgba(74, 222, 128, 0.15);
+      --text-copied: #4ADE80;
+      --border-copied: rgba(74, 222, 128, 0.45);
+
+      --bg-shield: rgba(56, 189, 248, 0.12);
+      --text-shield: #38BDF8;
+      --border-shield: rgba(56, 189, 248, 0.28);
+
+      --focus-ring: #38BDF8;
+      --shadow-card: 0 8px 24px -8px rgba(2, 6, 23, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-latest: 0 10px 28px -10px rgba(56, 189, 248, 0.18), 0 8px 22px -10px rgba(2, 6, 23, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --shadow-header: 0 8px 24px -10px rgba(2, 6, 23, 0.42);
+      --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+      --scrollbar-thumb-hover: rgba(56, 189, 248, 0.45);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-app: #F1F5F9;
+      --bg-app-glow-1: rgba(56, 189, 248, 0.1);
+      --bg-app-glow-2: rgba(74, 222, 128, 0.07);
+      --bg-surface: rgba(255, 255, 255, 0.82);
+      --bg-header: rgba(255, 255, 255, 0.82);
+      --bg-elevated: rgba(241, 245, 249, 0.78);
+      --bg-control: rgba(15, 23, 42, 0.045);
+      --bg-control-hover: rgba(15, 23, 42, 0.085);
+      --bg-control-active: rgba(15, 23, 42, 0.12);
+      --bg-latest: rgba(255, 255, 255, 0.92);
+      --bg-translation: rgba(14, 165, 233, 0.08);
+      --bg-track: rgba(15, 23, 42, 0.06);
+      --bg-pill: rgba(15, 23, 42, 0.05);
+
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #52627A;
+
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-default: rgba(15, 23, 42, 0.13);
+      --border-control: rgba(15, 23, 42, 0.16);
+      --border-control-hover: rgba(2, 132, 199, 0.4);
+      --border-latest: rgba(2, 132, 199, 0.34);
+
+      --accent: #0369A1;
+      --accent-solid: #0284C7;
+      --accent-solid-end: #0369A1;
+      --accent-hover: #0369A1;
+      --accent-soft: rgba(14, 165, 233, 0.12);
+      --accent-ink: #FFFFFF;
+
+      --status-live: #15803D;
+      --status-live-soft: rgba(22, 163, 74, 0.11);
+      --status-live-border: rgba(22, 163, 74, 0.28);
+      --status-busy: #0369A1;
+      --status-busy-soft: rgba(14, 165, 233, 0.12);
+      --status-busy-border: rgba(2, 132, 199, 0.28);
+      --status-paused: #52627A;
+      --status-paused-soft: rgba(82, 98, 122, 0.1);
+
+      --bg-error: #FEF2F2;
+      --text-error: #991B1B;
+      --border-error: rgba(220, 38, 38, 0.34);
+
+      --bg-copied: #ECFDF5;
+      --text-copied: #15803D;
+      --border-copied: rgba(22, 163, 74, 0.42);
+
+      --bg-shield: rgba(14, 165, 233, 0.1);
+      --text-shield: #0369A1;
+      --border-shield: rgba(2, 132, 199, 0.24);
+
+      --focus-ring: #0284C7;
+      --shadow-card: 0 6px 20px -8px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-latest: 0 10px 26px -12px rgba(2, 132, 199, 0.2), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-header: 0 6px 18px -10px rgba(15, 23, 42, 0.1);
+      --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+      --scrollbar-thumb-hover: rgba(2, 132, 199, 0.38);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    html {
+      font-size: 100%;
+      -webkit-text-size-adjust: 100%;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(ellipse 70% 45% at 0% 0%, var(--bg-app-glow-1), transparent 70%),
+        radial-gradient(ellipse 65% 45% at 100% 100%, var(--bg-app-glow-2), transparent 70%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.875rem, 0.85rem + 0.16vw, 0.96rem);
+      line-height: 1.52;
+      caret-color: var(--accent);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    input[type="range"]:not(:disabled),
+    label[for] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    input,
+    button,
+    select,
+    a {
+      scroll-margin-top: 5.5rem;
+      scroll-margin-bottom: 4.5rem;
+    }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-sm {
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+
+    .icon-md {
+      width: 1.05rem;
+      height: 1.05rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-header);
+      padding: 0.65rem 0.75rem 0.58rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--status-live-soft));
+      border: 1px solid var(--border-default);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .control-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+      line-height: 1.3;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .state-indicator {
+      background-color: var(--status-paused-soft);
+      color: var(--status-paused);
+      border-color: var(--border-subtle);
+    }
+
+    .state-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .state-indicator[data-state="listening"] {
+      background-color: var(--status-live-soft);
+      color: var(--status-live);
+      border-color: var(--status-live-border);
+    }
+
+    .state-indicator[data-state="listening"] .state-dot {
+      animation: live-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    .state-indicator[data-state="processing"] {
+      background-color: var(--status-busy-soft);
+      color: var(--status-busy);
+      border-color: var(--status-busy-border);
+    }
+
+    .state-indicator[data-state="processing"] .state-dot {
+      animation: busy-pulse 0.9s ease-in-out infinite;
+    }
+
+    .state-indicator[data-state="error"] {
+      background-color: var(--bg-error);
+      color: var(--text-error);
+      border-color: var(--border-error);
+    }
+
+    .ws-pill {
+      background-color: var(--bg-pill);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .ws-pill[data-connected="true"] {
+      color: var(--text-secondary);
+    }
+
+    .shield-pill {
+      background-color: var(--bg-shield);
+      color: var(--text-shield);
+      border-color: var(--border-shield);
+    }
+
+    .shield-pill[data-visible="true"] {
+      background-color: var(--bg-pill);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0.42rem 0.78rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-control);
+      background-color: var(--bg-control);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--bg-control-hover);
+      border-color: var(--border-control-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      background-color: var(--bg-control-active);
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-solid);
+      border-color: transparent;
+      color: var(--accent-ink);
+      box-shadow: 0 4px 14px -4px rgba(56, 189, 248, 0.42);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: transparent;
+      box-shadow: 0 6px 18px -4px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-subtle {
+      background-color: transparent;
+      border-color: var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      background-color: var(--bg-control);
+      border-color: var(--border-control);
+      color: var(--text-primary);
+    }
+
+    .btn-danger-outline {
+      background-color: transparent;
+      border-color: var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    .btn-danger-outline:hover:not(:disabled),
+    .btn-danger-outline[data-armed="true"] {
+      background-color: var(--bg-error);
+      border-color: var(--border-error);
+      color: var(--text-error);
+    }
+
+    .btn-icon-toggle[aria-expanded="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0.3rem 0.625rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-header {
+      min-height: 38px;
+      padding: 0.35rem 0.7rem;
+    }
+
+    /* Settings Drawer */
+    .settings-drawer {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 0.875rem 0.75rem;
+      animation: drawer-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-drawer[hidden] {
+      display: none;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .settings-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.875rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-readout {
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .text-input,
+    .select-input {
+      min-width: 0;
+      min-height: 40px;
+      padding: 0.45rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-control);
+      background-color: var(--bg-track);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .text-input {
+      flex: 1 1 11rem;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:hover,
+    .select-input:hover {
+      border-color: var(--border-control-hover);
+    }
+
+    .range-input {
+      width: 100%;
+      min-height: 36px;
+      margin: 0;
+      accent-color: var(--accent);
+      background: transparent;
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.625rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .feedback-note {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--status-live);
+      min-height: 1.15rem;
+    }
+
+    /* Main Area */
+    .main-area {
+      flex: 1 1 auto;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Segmented Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.25rem;
+      padding: 0.28rem;
+      border-radius: 12px;
+      background-color: var(--bg-track);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      padding: 0.35rem 0.65rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--bg-surface);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+      box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.28);
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 0.05rem 0.42rem;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      color: var(--text-muted);
+      min-width: 1.35rem;
+      text-align: center;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-count {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* Status Banners */
+    .status-banner {
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    .banner-loading {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    .banner-loading-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .spinner {
+      width: 0.9rem;
+      height: 0.9rem;
+      border: 2px solid var(--border-default);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: spin 750ms linear infinite;
+    }
+
+    .banner-error {
+      background-color: var(--bg-error);
+      border: 1px solid var(--border-error);
+      color: var(--text-error);
+    }
+
+    /* Empty States */
+    .empty-state {
+      background-color: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px dashed var(--border-default);
+      border-radius: 14px;
+      padding: 2.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.55rem;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.15rem;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-copy {
+      margin: 0;
+      max-width: 34ch;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Live Feed Cards */
+    .feed-list,
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .turn-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+      box-shadow: var(--shadow-card);
+      animation: card-enter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .turn-card:first-child {
+      background: var(--bg-latest);
+      border-color: var(--border-latest);
+      box-shadow: var(--shadow-latest);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .turn-number {
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .latest-badge {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .turn-card:first-child .latest-badge {
+      display: inline-flex;
+    }
+
+    .speech-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .lang-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .transcript-text {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      overflow-wrap: anywhere;
+    }
+
+    .translation-block {
+      background: var(--bg-translation);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.65rem 0.78rem;
+    }
+
+    .translation-block .lang-tag {
+      color: var(--accent);
+    }
+
+    .translation-text {
+      margin: 0;
+      font-size: clamp(0.95rem, 0.91rem + 0.18vw, 1.04rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    /* Reply Buttons */
+    .replies-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+
+    .reply-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.8rem;
+      border-radius: 11px;
+      border: 1px solid var(--border-control);
+      background-color: var(--bg-control);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      line-height: 1.46;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.32rem;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reply-btn:hover:not(:disabled) {
+      background-color: var(--bg-control-hover);
+      border-color: var(--border-control-hover);
+    }
+
+    .reply-btn:active:not(:disabled) {
+      background-color: var(--bg-control-active);
+      transform: scale(0.99);
+    }
+
+    .reply-btn[data-copied="true"] {
+      background-color: var(--bg-copied);
+      border-color: var(--border-copied);
+      color: var(--text-copied);
+    }
+
+    .reply-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .reply-index {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .reply-btn[data-copied="true"] .reply-index {
+      color: var(--text-copied);
+    }
+
+    .reply-action-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .reply-btn:hover:not(:disabled) .reply-action-label {
+      color: var(--text-primary);
+    }
+
+    .reply-btn[data-copied="true"] .reply-action-label {
+      color: var(--text-copied);
+    }
+
+    .reply-text {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    /* Notes / Notulen View */
+    .notes-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .notes-form-toggle {
+      margin-bottom: 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .notes-form-toggle summary {
+      list-style: none;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: background-color 140ms ease;
+    }
+
+    .notes-form-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .notes-form-toggle summary:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .chevron-icon {
+      transition: transform 160ms ease;
+      color: var(--text-muted);
+    }
+
+    .notes-form-toggle[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .notes-form-card {
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .notes-form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .note-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      box-shadow: var(--shadow-card);
+      animation: card-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .note-card:first-child {
+      background: var(--bg-latest);
+      border-color: var(--border-latest);
+      box-shadow: var(--shadow-latest);
+    }
+
+    .note-category {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .note-title {
+      margin: 0;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .note-points {
+      margin: 0;
+      padding-left: 1.125rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+    }
+
+    .note-points li {
+      overflow-wrap: anywhere;
+    }
+
+    .note-source {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.45rem;
+      overflow-wrap: anywhere;
+    }
+
+    .note-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Footer */
+    .app-footer {
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.75rem max(0.5rem, env(safe-area-inset-bottom));
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .footer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    @keyframes live-pulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.86);
+      }
+    }
+
+    @keyframes busy-pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes card-enter {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drawer-in {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 480px) {
+      .notes-form-row {
+        grid-template-columns: 0.85fr 1.15fr;
+      }
+    }
+
+    @media (min-width: 560px) {
+      .top-bar,
+      .settings-drawer,
+      .main-area,
+      .app-footer {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1.25fr 1fr;
+        align-items: start;
+      }
+
+      .settings-actions {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 760px) {
+      .main-area {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+
+      .turn-card {
+        padding: 1rem 1.1rem;
+      }
+
+      .replies-group {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .state-indicator[data-state="listening"] .state-dot,
+      .state-indicator[data-state="processing"] .state-dot,
+      .turn-card,
+      .note-card,
+      .settings-drawer,
+      .spinner {
+        animation: none !important;
+      }
+
+      .btn,
+      .reply-btn,
+      .tab-btn,
+      .chevron-icon {
+        transition-property: color, background-color, border-color;
+        transition-duration: 120ms;
+      }
+
+      .btn:active:not(:disabled),
+      .reply-btn:active:not(:disabled) {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon icon-md" viewBox="0 0 24 24">
+              <path d="M4 12v-2a8 8 0 0 1 16 0v2" />
+              <path d="M12 18v3" />
+              <path d="M8 21h8" />
+              <path d="M7 13v2a2 2 0 0 0 2 2" />
+              <path d="M17 13v2a2 2 0 0 1-2 2" />
+              <path d="M10 11v2" />
+              <path d="M14 9v6" />
+            </svg>
+          </span>
+          <h1 class="app-title">Meet Assistant</h1>
+        </div>
+
+        <nav class="control-nav" aria-label="Overlay controls">
+          <button type="button" id="pauseBtn" class="btn btn-primary btn-header" aria-pressed="false">
+            <svg id="pauseIcon" class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <span id="pauseBtnLabel">Pause</span>
+          </button>
+          <button
+            type="button"
+            id="settingsToggleBtn"
+            class="btn btn-icon-toggle btn-header"
+            aria-expanded="false"
+            aria-controls="settingsPanel"
+            aria-label="Settings"
+          >
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span class="btn-label-text">Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="status-strip">
+        <span id="audioStateIndicator" class="status-pill state-indicator" data-state="listening" role="status" aria-live="polite">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span id="audioStateText">Listening</span>
+        </span>
+        <span id="wsStatePill" class="status-pill ws-pill" data-connected="false">
+          <span id="wsStateText">Connecting...</span>
+        </span>
+        <span id="captureStatePill" class="status-pill shield-pill" data-visible="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span id="captureStateText">Share: Hidden</span>
+        </span>
+      </div>
+    </header>
+
+    <section id="settingsPanel" class="settings-drawer" aria-labelledby="settingsHeading" hidden>
+      <div class="settings-header">
+        <h2 id="settingsHeading" class="settings-title">Capture &amp; Overlay Settings</h2>
+        <button type="button" id="settingsCloseBtn" class="btn btn-subtle btn-sm" aria-label="Close settings">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="M6 6l12 12" />
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field-group">
+          <label for="contextInput" class="field-label">Meeting Context</label>
+          <form id="contextForm" class="inline-form">
+            <input
+              type="text"
+              id="contextInput"
+              class="text-input"
+              name="context"
+              autocomplete="off"
+              placeholder="e.g. Technical Interview Full-Stack Developer"
+              value="General professional business meeting"
+            >
+            <button type="submit" class="btn">Save</button>
+          </form>
+          <p class="field-hint">Shapes the tone and vocabulary of suggested English replies.</p>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="thresholdInput" class="field-label">Volume Threshold</label>
+            <output id="thresholdOutput" for="thresholdInput" class="field-readout">400</output>
+          </div>
+          <input
+            type="range"
+            id="thresholdInput"
+            class="range-input"
+            min="50"
+            max="3000"
+            step="25"
+            value="400"
+          >
+          <p class="field-hint">Lower captures quieter speakers; higher ignores room noise.</p>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="opacityInput" class="field-label">Window Opacity</label>
+            <output id="opacityOutput" for="opacityInput" class="field-readout">85%</output>
+          </div>
+          <input
+            type="range"
+            id="opacityInput"
+            class="range-input"
+            min="45"
+            max="100"
+            step="5"
+            value="85"
+          >
+          <p class="field-hint">Adjusts desktop overlay transparency so content behind stays visible.</p>
+        </div>
+
+        <div class="settings-actions">
+          <span id="settingsFeedback" class="feedback-note" role="status" aria-live="polite"></span>
+          <div class="control-nav">
+            <button type="button" id="captureToggleBtn" class="btn btn-sm" aria-pressed="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span id="captureToggleLabel">Share: Hidden</span>
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-pressed="false">
+              <svg id="themeIcon" class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span id="themeToggleLabel">Light Theme</span>
+            </button>
+            <button type="button" id="clearBtn" class="btn btn-danger-outline btn-sm" data-armed="false">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+              </svg>
+              <span id="clearBtnLabel">Clear Feed</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-area" id="mainContent">
+      <div class="tab-bar" role="tablist" aria-label="View mode">
+        <button
+          type="button"
+          id="tabFeedBtn"
+          class="tab-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelFeed"
+          tabindex="0"
+        >
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Live Feed</span>
+        </button>
+        <button
+          type="button"
+          id="tabNotesBtn"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelNotes"
+          tabindex="-1"
+        >
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+            <path d="M8 13h8M8 17h5" />
+          </svg>
+          <span>Notulen</span>
+          <span id="notesCountBadge" class="tab-count">0</span>
+        </button>
+      </div>
+
+      <div id="loadingBanner" class="status-banner banner-loading" role="status" aria-live="polite">
+        <span class="banner-loading-inner">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="loadingBannerText">Connecting to local Meet Assistant server...</span>
+        </span>
+      </div>
+
+      <div id="errorBanner" class="status-banner banner-error" role="alert" hidden>
+        <span id="errorBannerText"></span>
+        <button type="button" id="reconnectBtn" class="btn btn-sm" hidden>Reconnect</button>
+      </div>
+
+      <section id="panelFeed" class="tab-panel" role="tabpanel" aria-labelledby="tabFeedBtn">
+        <h2 class="sr-only">Live conversation feed</h2>
+
+        <section id="emptyState" class="empty-state" aria-labelledby="emptyStateTitle">
+          <span class="empty-icon" aria-hidden="true">
+            <svg class="icon icon-md" viewBox="0 0 24 24">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <path d="M12 19v4M8 23h8" />
+            </svg>
+          </span>
+          <h3 id="emptyStateTitle" class="empty-title">Waiting for speaker audio</h3>
+          <p id="emptyStateCopy" class="empty-copy">
+            Keep your meeting audio playing on Windows default output. Transcript, Indonesian translation, and two reply options appear after a 1.2s pause.
+          </p>
+        </section>
+
+        <div id="feedList" class="feed-list" aria-live="polite" aria-relevant="additions"></div>
+      </section>
+
+      <section id="panelNotes" class="tab-panel" role="tabpanel" aria-labelledby="tabNotesBtn" hidden>
+        <h2 class="sr-only">Meeting minutes and key points</h2>
+
+        <div class="notes-toolbar">
+          <div class="control-nav">
+            <button type="button" id="copyNotesBtn" class="btn btn-primary btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copy All</span>
+            </button>
+            <a id="exportNotesLink" class="btn btn-sm" href="/notes/export" download="notulen-meeting.md">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Export .md</span>
+            </a>
+            <button type="button" id="clearNotesBtn" class="btn btn-danger-outline btn-sm" data-armed="false">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+              </svg>
+              <span id="clearNotesLabel">Clear</span>
+            </button>
+          </div>
+          <span id="notesFeedback" class="feedback-note" role="status" aria-live="polite"></span>
+        </div>
+
+        <details id="manualNoteDetails" class="notes-form-toggle">
+          <summary>
+            <span class="summary-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add Manual Note</span>
+            </span>
+            <svg class="icon icon-sm chevron-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <form id="manualNoteForm" class="notes-form-card">
+            <div class="notes-form-row">
+              <div class="field-group">
+                <label for="noteCategoryInput" class="field-label">Category</label>
+                <select id="noteCategoryInput" class="select-input">
+                  <option value="Feature Request">Feature Request</option>
+                  <option value="Question &amp; Answer">Question &amp; Answer</option>
+                  <option value="Action Item">Action Item</option>
+                  <option value="Key Point">Key Point</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="noteTitleInput" class="field-label">Topic / Feature Title</label>
+                <input
+                  type="text"
+                  id="noteTitleInput"
+                  class="text-input"
+                  placeholder="e.g. Export PDF report"
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="notePointInput" class="field-label">Detail / Answer / Requirement</label>
+              <div class="inline-form">
+                <input
+                  type="text"
+                  id="notePointInput"
+                  class="text-input"
+                  placeholder="e.g. Client wants weekly CSV &amp; PDF export by Friday"
+                  autocomplete="off"
+                >
+                <button type="submit" class="btn btn-primary">Add Note</button>
+              </div>
+            </div>
+          </form>
+        </details>
+
+        <section id="notesEmptyState" class="empty-state" aria-labelledby="notesEmptyTitle">
+          <span class="empty-icon" aria-hidden="true">
+            <svg class="icon icon-md" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 13h8M8 17h5" />
+            </svg>
+          </span>
+          <h3 id="notesEmptyTitle" class="empty-title">No meeting minutes recorded yet</h3>
+          <p class="empty-copy">
+            Questions, answers, feature requests, and key decisions will appear here automatically, or add one manually above.
+          </p>
+        </section>
+
+        <div id="notesList" class="notes-list" aria-live="polite"></div>
+      </section>
+
+      <div id="copyAnnouncement" class="sr-only" role="status" aria-live="polite"></div>
+    </main>
+
+    <footer class="app-footer">
+      <span class="footer-item">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        </svg>
+        <span id="deviceText">Detecting WASAPI Loopback...</span>
+      </span>
+      <span id="activeContextText" class="footer-item">Context: General professional business meeting</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const htmlEl = document.documentElement;
+      const audioStateIndicator = document.getElementById("audioStateIndicator");
+      const audioStateText = document.getElementById("audioStateText");
+      const wsStatePill = document.getElementById("wsStatePill");
+      const wsStateText = document.getElementById("wsStateText");
+      const captureStatePill = document.getElementById("captureStatePill");
+      const captureStateText = document.getElementById("captureStateText");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const pauseBtnLabel = document.getElementById("pauseBtnLabel");
+      const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+      const settingsCloseBtn = document.getElementById("settingsCloseBtn");
+      const settingsPanel = document.getElementById("settingsPanel");
+      const contextForm = document.getElementById("contextForm");
+      const contextInput = document.getElementById("contextInput");
+      const thresholdInput = document.getElementById("thresholdInput");
+      const thresholdOutput = document.getElementById("thresholdOutput");
+      const opacityInput = document.getElementById("opacityInput");
+      const opacityOutput = document.getElementById("opacityOutput");
+      const settingsFeedback = document.getElementById("settingsFeedback");
+      const captureToggleBtn = document.getElementById("captureToggleBtn");
+      const captureToggleLabel = document.getElementById("captureToggleLabel");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeToggleLabel = document.getElementById("themeToggleLabel");
+      const clearBtn = document.getElementById("clearBtn");
+      const clearBtnLabel = document.getElementById("clearBtnLabel");
+      const loadingBanner = document.getElementById("loadingBanner");
+      const loadingBannerText = document.getElementById("loadingBannerText");
+      const errorBanner = document.getElementById("errorBanner");
+      const errorBannerText = document.getElementById("errorBannerText");
+      const reconnectBtn = document.getElementById("reconnectBtn");
+      const emptyState = document.getElementById("emptyState");
+      const emptyStateTitle = document.getElementById("emptyStateTitle");
+      const emptyStateCopy = document.getElementById("emptyStateCopy");
+      const feedList = document.getElementById("feedList");
+      const tabFeedBtn = document.getElementById("tabFeedBtn");
+      const tabNotesBtn = document.getElementById("tabNotesBtn");
+      const notesCountBadge = document.getElementById("notesCountBadge");
+      const panelFeed = document.getElementById("panelFeed");
+      const panelNotes = document.getElementById("panelNotes");
+      const copyNotesBtn = document.getElementById("copyNotesBtn");
+      const clearNotesBtn = document.getElementById("clearNotesBtn");
+      const clearNotesLabel = document.getElementById("clearNotesLabel");
+      const notesFeedback = document.getElementById("notesFeedback");
+      const manualNoteDetails = document.getElementById("manualNoteDetails");
+      const manualNoteForm = document.getElementById("manualNoteForm");
+      const noteCategoryInput = document.getElementById("noteCategoryInput");
+      const noteTitleInput = document.getElementById("noteTitleInput");
+      const notePointInput = document.getElementById("notePointInput");
+      const notesEmptyState = document.getElementById("notesEmptyState");
+      const notesList = document.getElementById("notesList");
+      const copyAnnouncement = document.getElementById("copyAnnouncement");
+      const deviceText = document.getElementById("deviceText");
+      const activeContextText = document.getElementById("activeContextText");
+
+      let ws = null;
+      let reconnectTimer = null;
+      let reconnectDelayMs = 1200;
+      let turnCounter = 0;
+      let isPaused = false;
+      let thresholdTimer = null;
+      let opacityTimer = null;
+      let feedbackTimer = null;
+      let notesFeedbackTimer = null;
+      let clearFeedArmTimer = null;
+      let clearNotesArmTimer = null;
+      let notesStore = [];
+
+      function createSvgIcon(paths, sizeClass) {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("class", "icon " + (sizeClass || "icon-sm"));
+        paths.forEach(function (spec) {
+          const el = document.createElementNS(SVG_NS, spec.tag);
+          Object.keys(spec.attrs).forEach(function (key) {
+            el.setAttribute(key, spec.attrs[key]);
+          });
+          svg.appendChild(el);
+        });
+        return svg;
+      }
+
+      const ICON_COPY = [
+        { tag: "rect", attrs: { x: "9", y: "9", width: "13", height: "13", rx: "2" } },
+        { tag: "path", attrs: { d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" } }
+      ];
+      const ICON_CHECK = [
+        { tag: "polyline", attrs: { points: "20 6 9 17 4 12" } }
+      ];
+      const ICON_TRASH = [
+        { tag: "path", attrs: { d: "M3 6h18" } },
+        { tag: "path", attrs: { d: "M8 6V4h8v2" } },
+        { tag: "path", attrs: { d: "M19 6l-1 14H6L5 6" } }
+      ];
+      const ICON_PAUSE = [
+        { tag: "rect", attrs: { x: "6", y: "4", width: "4", height: "16", rx: "1" } },
+        { tag: "rect", attrs: { x: "14", y: "4", width: "4", height: "16", rx: "1" } }
+      ];
+      const ICON_PLAY = [
+        { tag: "polygon", attrs: { points: "6 4 20 12 6 20 6 4" } }
+      ];
+      const ICON_SUN = [
+        { tag: "circle", attrs: { cx: "12", cy: "12", r: "4" } },
+        { tag: "path", attrs: { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" } }
+      ];
+      const ICON_MOON = [
+        { tag: "path", attrs: { d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" } }
+      ];
+
+      function replaceSvgContent(svgEl, paths) {
+        svgEl.replaceChildren();
+        paths.forEach(function (spec) {
+          const el = document.createElementNS(SVG_NS, spec.tag);
+          Object.keys(spec.attrs).forEach(function (key) {
+            el.setAttribute(key, spec.attrs[key]);
+          });
+          svgEl.appendChild(el);
+        });
+      }
+
+      function applyTheme(theme) {
+        const nextTheme = theme === "light" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", nextTheme);
+        const isLight = nextTheme === "light";
+        themeToggleBtn.setAttribute("aria-pressed", String(isLight));
+        themeToggleLabel.textContent = isLight ? "Dark Theme" : "Light Theme";
+        replaceSvgContent(themeIcon, isLight ? ICON_MOON : ICON_SUN);
+        try {
+          localStorage.setItem("meet-assistant-theme", nextTheme);
+        } catch (_) {
+          // Storage can be restricted in locked-down browser profiles.
+        }
+      }
+
+      try {
+        const savedTheme = localStorage.getItem("meet-assistant-theme");
+        applyTheme(savedTheme === "light" ? "light" : "dark");
+      } catch (_) {
+        applyTheme("dark");
+      }
+
+      function showSettingsFeedback(text) {
+        settingsFeedback.textContent = text;
+        if (feedbackTimer) {
+          clearTimeout(feedbackTimer);
+        }
+        feedbackTimer = setTimeout(function () {
+          settingsFeedback.textContent = "";
+        }, 2200);
+      }
+
+      function showNotesFeedback(text) {
+        notesFeedback.textContent = text;
+        if (notesFeedbackTimer) {
+          clearTimeout(notesFeedbackTimer);
+        }
+        notesFeedbackTimer = setTimeout(function () {
+          notesFeedback.textContent = "";
+        }, 2200);
+      }
+
+      function switchTab(target, moveFocus) {
+        const showNotes = target === "notes";
+        tabFeedBtn.setAttribute("aria-selected", String(!showNotes));
+        tabNotesBtn.setAttribute("aria-selected", String(showNotes));
+        tabFeedBtn.setAttribute("tabindex", showNotes ? "-1" : "0");
+        tabNotesBtn.setAttribute("tabindex", showNotes ? "0" : "-1");
+        panelFeed.hidden = showNotes;
+        panelNotes.hidden = !showNotes;
+        if (moveFocus) {
+          (showNotes ? tabNotesBtn : tabFeedBtn).focus();
+        }
+      }
+
+      function handleTabKeydown(event) {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          const currentIsFeed = event.currentTarget === tabFeedBtn;
+          switchTab(currentIsFeed ? "notes" : "feed", true);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          switchTab("feed", true);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          switchTab("notes", true);
+        }
+      }
+
+      function renderNotes() {
+        notesCountBadge.textContent = String(notesStore.length);
+        notesEmptyState.hidden = notesStore.length > 0;
+        notesList.replaceChildren();
+
+        // Render newest notes first for quick review during a live meeting.
+        for (let i = notesStore.length - 1; i >= 0; i--) {
+          const note = notesStore[i];
+          const card = document.createElement("article");
+          card.className = "note-card";
+
+          const meta = document.createElement("div");
+          meta.className = "card-meta";
+          const catSpan = document.createElement("span");
+          catSpan.className = "note-category";
+          catSpan.textContent = note.category || "Key Point";
+          const timeEl = document.createElement("time");
+          timeEl.textContent = note.timestamp || "";
+          meta.appendChild(catSpan);
+          meta.appendChild(timeEl);
+
+          const titleEl = document.createElement("h3");
+          titleEl.className = "note-title";
+          titleEl.textContent = note.title || "Catatan Meeting";
+
+          card.appendChild(meta);
+          card.appendChild(titleEl);
+
+          const points = Array.isArray(note.points) ? note.points : [];
+          if (points.length > 0) {
+            const ul = document.createElement("ul");
+            ul.className = "note-points";
+            points.forEach(function (pt) {
+              const li = document.createElement("li");
+              li.textContent = pt;
+              ul.appendChild(li);
+            });
+            card.appendChild(ul);
+          }
+
+          if (note.transcript) {
+            const src = document.createElement("p");
+            src.className = "note-source";
+            src.textContent = "Source (EN): \"" + note.transcript + "\"";
+            card.appendChild(src);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "note-actions";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger-outline btn-sm";
+          delBtn.appendChild(createSvgIcon(ICON_TRASH, "icon-sm"));
+          const delText = document.createElement("span");
+          delText.textContent = "Delete";
+          delBtn.appendChild(delText);
+          delBtn.addEventListener("click", function () {
+            sendCommand({ action: "delete_note", id: note.id });
+          });
+          actions.appendChild(delBtn);
+          card.appendChild(actions);
+
+          notesList.appendChild(card);
+        }
+      }
+
+      function formatNotesAsMarkdown() {
+        const lines = [
+          "# Notulen Meeting",
+          "Context: " + (contextInput.value.trim() || "General professional business meeting"),
+          ""
+        ];
+        notesStore.forEach(function (note, idx) {
+          lines.push((idx + 1) + ". [" + (note.category || "Key Point") + "] " + (note.title || "") + " (" + (note.timestamp || "") + ")");
+          (note.points || []).forEach(function (pt) {
+            lines.push("   - " + pt);
+          });
+          if (note.transcript) {
+            lines.push("   - Source: \"" + note.transcript + "\"");
+          }
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+
+      function updateEmptyState() {
+        const hasCards = feedList.children.length > 0;
+        emptyState.hidden = hasCards;
+        if (hasCards) {
+          return;
+        }
+        if (isPaused) {
+          emptyStateTitle.textContent = "Audio capture is paused";
+          emptyStateCopy.textContent = "Select Resume in the top bar when you are ready to capture the next speaker turn.";
+        } else {
+          emptyStateTitle.textContent = "Waiting for speaker audio";
+          emptyStateCopy.textContent = "Keep your meeting audio playing on Windows default output. Transcript, Indonesian translation, and two reply options appear after a 1.2s pause.";
+        }
+      }
+
+      function setSystemStatus(status, message) {
+        const normalized = status || (isPaused ? "paused" : "listening");
+        audioStateIndicator.setAttribute("data-state", normalized);
+
+        const labelMap = {
+          listening: "Listening",
+          processing: "Processing...",
+          paused: "Paused",
+          error: "Attention"
+        };
+        audioStateText.textContent = labelMap[normalized] || "Listening";
+
+        pauseBtnLabel.textContent = isPaused ? "Resume" : "Pause";
+        pauseBtn.setAttribute("aria-pressed", String(isPaused));
+        replaceSvgContent(pauseIcon, isPaused ? ICON_PLAY : ICON_PAUSE);
+
+        if (normalized === "processing") {
+          loadingBannerText.textContent = "Transcribing audio and drafting two English replies...";
+          loadingBanner.hidden = false;
+        } else if (ws && ws.readyState === WebSocket.OPEN) {
+          loadingBanner.hidden = true;
+        }
+
+        if (normalized === "error" && message) {
+          errorBannerText.textContent = message;
+          reconnectBtn.hidden = Boolean(ws && ws.readyState === WebSocket.OPEN);
+          errorBanner.hidden = false;
+        } else if (normalized !== "error" && ws && ws.readyState === WebSocket.OPEN) {
+          errorBanner.hidden = true;
+          errorBannerText.textContent = "";
+        }
+
+        updateEmptyState();
+      }
+
+      function syncServerState(payload) {
+        if (typeof payload.is_paused === "boolean") {
+          isPaused = payload.is_paused;
+        }
+        if (typeof payload.threshold === "number") {
+          thresholdInput.value = String(payload.threshold);
+          thresholdOutput.textContent = String(payload.threshold);
+        }
+        if (typeof payload.context === "string" && payload.context.trim()) {
+          if (document.activeElement !== contextInput) {
+            contextInput.value = payload.context;
+          }
+          activeContextText.textContent = "Context: " + payload.context;
+        }
+        if (typeof payload.device === "string" && payload.device.trim()) {
+          deviceText.textContent = payload.device;
+        }
+        if (typeof payload.opacity === "number") {
+          opacityInput.value = String(payload.opacity);
+          opacityOutput.textContent = payload.opacity + "%";
+        }
+        if (typeof payload.capture_protected === "boolean") {
+          const isProtected = payload.capture_protected;
+          captureToggleBtn.setAttribute("aria-pressed", String(isProtected));
+          captureStatePill.setAttribute("data-visible", String(!isProtected));
+          if (payload.protection_active) {
+            captureStateText.textContent = "Share: Hidden";
+            captureToggleLabel.textContent = "Share: Hidden";
+          } else if (isProtected) {
+            captureStateText.textContent = "Share: App Only";
+            captureToggleLabel.textContent = "Share: Hidden";
+          } else {
+            captureStateText.textContent = "Share: Visible";
+            captureToggleLabel.textContent = "Share: Visible";
+          }
+        }
+        if (Array.isArray(payload.notes)) {
+          notesStore = payload.notes;
+          renderNotes();
+        }
+        setSystemStatus(payload.status, payload.message);
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+      }
+
+      function createReplyButton(replyText, index) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reply-btn";
+        btn.setAttribute("data-copied", "false");
+
+        const headerWrap = document.createElement("span");
+        headerWrap.className = "reply-header";
+
+        const roleLabels = [
+          "Option 1: Direct & Analytical",
+          "Option 2: Strategic & Follow-up"
+        ];
+        const idxSpan = document.createElement("span");
+        idxSpan.className = "reply-index";
+        idxSpan.textContent = roleLabels[index] || ("Option " + (index + 1));
+
+        const actionSpan = document.createElement("span");
+        actionSpan.className = "reply-action-label";
+        const actionIcon = createSvgIcon(ICON_COPY, "icon-sm");
+        const actionText = document.createElement("span");
+        actionText.textContent = "Copy";
+        actionSpan.appendChild(actionIcon);
+        actionSpan.appendChild(actionText);
+
+        headerWrap.appendChild(idxSpan);
+        headerWrap.appendChild(actionSpan);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "reply-text";
+        textSpan.textContent = replyText;
+
+        btn.appendChild(headerWrap);
+        btn.appendChild(textSpan);
+
+        let resetTimer = null;
+        btn.addEventListener("click", async function () {
+          try {
+            await copyTextToClipboard(replyText);
+            btn.setAttribute("data-copied", "true");
+            replaceSvgContent(actionIcon, ICON_CHECK);
+            actionText.textContent = "Copied!";
+            copyAnnouncement.textContent = "Copied reply option " + (index + 1) + " to clipboard.";
+            if (resetTimer) {
+              clearTimeout(resetTimer);
+            }
+            resetTimer = setTimeout(function () {
+              btn.setAttribute("data-copied", "false");
+              replaceSvgContent(actionIcon, ICON_COPY);
+              actionText.textContent = "Copy";
+            }, 1600);
+          } catch (_) {
+            setSystemStatus("error", "Clipboard access was blocked by the browser.");
+          }
+        });
+
+        return btn;
+      }
+
+      function prependConversationCard(payload) {
+        turnCounter += 1;
+        const card = document.createElement("article");
+        card.className = "turn-card";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        const metaLeft = document.createElement("span");
+        metaLeft.className = "meta-left";
+
+        const turnSpan = document.createElement("span");
+        turnSpan.className = "turn-number";
+        turnSpan.textContent = "Turn #" + String(turnCounter).padStart(2, "0");
+
+        const latestBadge = document.createElement("span");
+        latestBadge.className = "latest-badge";
+        latestBadge.textContent = "Latest";
+
+        metaLeft.appendChild(turnSpan);
+        metaLeft.appendChild(latestBadge);
+
+        const timeSpan = document.createElement("time");
+        timeSpan.textContent = payload.timestamp || new Date().toLocaleTimeString([], { hour12: false });
+
+        meta.appendChild(metaLeft);
+        meta.appendChild(timeSpan);
+
+        const enBlock = document.createElement("div");
+        enBlock.className = "speech-block";
+        const enTag = document.createElement("span");
+        enTag.className = "lang-tag";
+        enTag.textContent = "Speaker (EN)";
+        const enText = document.createElement("p");
+        enText.className = "transcript-text";
+        enText.textContent = payload.en_transcript || "";
+        enBlock.appendChild(enTag);
+        enBlock.appendChild(enText);
+
+        const idBlock = document.createElement("div");
+        idBlock.className = "speech-block translation-block";
+        const idTag = document.createElement("span");
+        idTag.className = "lang-tag";
+        idTag.textContent = "Terjemahan (ID)";
+        const idText = document.createElement("p");
+        idText.className = "translation-text";
+        idText.setAttribute("lang", "id");
+        idText.textContent = payload.id_translation || "";
+        idBlock.appendChild(idTag);
+        idBlock.appendChild(idText);
+
+        card.appendChild(meta);
+        card.appendChild(enBlock);
+        card.appendChild(idBlock);
+
+        const replies = Array.isArray(payload.replies) ? payload.replies : [];
+        if (replies.length > 0) {
+          const repliesGroup = document.createElement("div");
+          repliesGroup.className = "replies-group";
+          replies.slice(0, 2).forEach(function (reply, idx) {
+            repliesGroup.appendChild(createReplyButton(reply, idx));
+          });
+          card.appendChild(repliesGroup);
+        }
+
+        feedList.prepend(card);
+        updateEmptyState();
+      }
+
+      function sendCommand(payload) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          setSystemStatus("error", "WebSocket is offline. Reconnecting to local server...");
+          return false;
+        }
+        ws.send(JSON.stringify(payload));
+        return true;
+      }
+
+      function scheduleReconnect() {
+        if (reconnectTimer) {
+          return;
+        }
+        reconnectTimer = setTimeout(function () {
+          reconnectTimer = null;
+          connectWebSocket();
+        }, reconnectDelayMs);
+        reconnectDelayMs = Math.min(6000, Math.round(reconnectDelayMs * 1.4));
+      }
+
+      function connectWebSocket() {
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+          return;
+        }
+
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const host = window.location.host || "127.0.0.1:8000";
+        wsStateText.textContent = "Connecting...";
+        wsStatePill.setAttribute("data-connected", "false");
+        loadingBannerText.textContent = "Connecting to local Meet Assistant server...";
+        loadingBanner.hidden = false;
+
+        try {
+          ws = new WebSocket(protocol + "//" + host + "/ws");
+        } catch (_) {
+          wsStateText.textContent = "Offline";
+          scheduleReconnect();
+          return;
+        }
+
+        ws.addEventListener("open", function () {
+          reconnectDelayMs = 1200;
+          wsStateText.textContent = "Connected";
+          wsStatePill.setAttribute("data-connected", "true");
+          loadingBanner.hidden = true;
+          reconnectBtn.hidden = true;
+        });
+
+        ws.addEventListener("message", function (event) {
+          let payload;
+          try {
+            payload = JSON.parse(event.data);
+          } catch (_) {
+            return;
+          }
+
+          if (payload.type === "state" || payload.type === "status") {
+            syncServerState(payload);
+          } else if (payload.type === "result") {
+            prependConversationCard(payload);
+          } else if (payload.type === "history_cleared") {
+            feedList.replaceChildren();
+            turnCounter = 0;
+            updateEmptyState();
+            showSettingsFeedback("History cleared");
+          } else if (payload.type === "note_added" && payload.note) {
+            notesStore.push(payload.note);
+            renderNotes();
+          } else if (payload.type === "note_deleted") {
+            notesStore = notesStore.filter(function (n) { return n.id !== payload.id; });
+            renderNotes();
+            showNotesFeedback("Note removed");
+          } else if (payload.type === "notes_cleared") {
+            notesStore = [];
+            renderNotes();
+            showNotesFeedback("Notes cleared");
+          }
+        });
+
+        ws.addEventListener("close", function () {
+          wsStateText.textContent = "Reconnecting...";
+          wsStatePill.setAttribute("data-connected", "false");
+          loadingBanner.hidden = true;
+          errorBannerText.textContent = "Disconnected from local server. Attempting automatic reconnect...";
+          reconnectBtn.hidden = false;
+          errorBanner.hidden = false;
+          scheduleReconnect();
+        });
+
+        ws.addEventListener("error", function () {
+          wsStateText.textContent = "Offline";
+          wsStatePill.setAttribute("data-connected", "false");
+        });
+      }
+
+      pauseBtn.addEventListener("click", function () {
+        sendCommand({ action: "toggle_pause" });
+      });
+
+      function setSettingsOpen(open) {
+        settingsPanel.hidden = !open;
+        settingsToggleBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      settingsToggleBtn.addEventListener("click", function () {
+        setSettingsOpen(settingsPanel.hidden);
+      });
+
+      settingsCloseBtn.addEventListener("click", function () {
+        setSettingsOpen(false);
+        settingsToggleBtn.focus();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !settingsPanel.hidden) {
+          setSettingsOpen(false);
+          settingsToggleBtn.focus();
+        }
+      });
+
+      contextForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const contextVal = contextInput.value.trim();
+        if (sendCommand({ action: "set_context", context: contextVal })) {
+          showSettingsFeedback("Context updated");
+        }
+      });
+
+      thresholdInput.addEventListener("input", function () {
+        const val = Number(thresholdInput.value);
+        thresholdOutput.textContent = String(val);
+        if (thresholdTimer) {
+          clearTimeout(thresholdTimer);
+        }
+        thresholdTimer = setTimeout(function () {
+          sendCommand({ action: "set_threshold", value: val });
+        }, 120);
+      });
+
+      thresholdInput.addEventListener("change", function () {
+        const val = Number(thresholdInput.value);
+        if (thresholdTimer) {
+          clearTimeout(thresholdTimer);
+        }
+        if (sendCommand({ action: "set_threshold", value: val })) {
+          showSettingsFeedback("Threshold set to " + val);
+        }
+      });
+
+      opacityInput.addEventListener("input", function () {
+        const val = Number(opacityInput.value);
+        opacityOutput.textContent = val + "%";
+        if (opacityTimer) {
+          clearTimeout(opacityTimer);
+        }
+        opacityTimer = setTimeout(function () {
+          sendCommand({ action: "set_opacity", value: val });
+        }, 80);
+      });
+
+      opacityInput.addEventListener("change", function () {
+        const val = Number(opacityInput.value);
+        if (opacityTimer) {
+          clearTimeout(opacityTimer);
+        }
+        if (sendCommand({ action: "set_opacity", value: val })) {
+          showSettingsFeedback("Opacity set to " + val + "%");
+        }
+      });
+
+      captureToggleBtn.addEventListener("click", function () {
+        sendCommand({ action: "toggle_capture_protection" });
+      });
+
+      themeToggleBtn.addEventListener("click", function () {
+        const currentTheme = htmlEl.getAttribute("data-theme") || "dark";
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+
+      // Two-step confirm prevents accidental history wipes during a live meeting.
+      clearBtn.addEventListener("click", function () {
+        if (clearBtn.getAttribute("data-armed") !== "true") {
+          clearBtn.setAttribute("data-armed", "true");
+          clearBtnLabel.textContent = "Confirm Clear?";
+          if (clearFeedArmTimer) {
+            clearTimeout(clearFeedArmTimer);
+          }
+          clearFeedArmTimer = setTimeout(function () {
+            clearBtn.setAttribute("data-armed", "false");
+            clearBtnLabel.textContent = "Clear Feed";
+          }, 3000);
+          return;
+        }
+        if (clearFeedArmTimer) {
+          clearTimeout(clearFeedArmTimer);
+        }
+        clearBtn.setAttribute("data-armed", "false");
+        clearBtnLabel.textContent = "Clear Feed";
+        if (!sendCommand({ action: "clear_history" })) {
+          feedList.replaceChildren();
+          turnCounter = 0;
+          updateEmptyState();
+          showSettingsFeedback("Screen cleared");
+        }
+      });
+
+      reconnectBtn.addEventListener("click", function () {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        connectWebSocket();
+      });
+
+      tabFeedBtn.addEventListener("click", function () {
+        switchTab("feed", false);
+      });
+
+      tabNotesBtn.addEventListener("click", function () {
+        switchTab("notes", false);
+      });
+
+      tabFeedBtn.addEventListener("keydown", handleTabKeydown);
+      tabNotesBtn.addEventListener("keydown", handleTabKeydown);
+
+      manualNoteForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const title = noteTitleInput.value.trim();
+        const detail = notePointInput.value.trim();
+        const category = noteCategoryInput.value;
+        if (!title && !detail) {
+          showNotesFeedback("Enter a title or detail first");
+          return;
+        }
+        const points = detail ? [detail] : [];
+        if (sendCommand({ action: "add_note", category: category, title: title || detail, points: points })) {
+          noteTitleInput.value = "";
+          notePointInput.value = "";
+          manualNoteDetails.open = false;
+          showNotesFeedback("Note saved");
+        }
+      });
+
+      copyNotesBtn.addEventListener("click", async function () {
+        if (notesStore.length === 0) {
+          showNotesFeedback("No notes to copy yet");
+          return;
+        }
+        try {
+          await copyTextToClipboard(formatNotesAsMarkdown());
+          showNotesFeedback("Copied!");
+          copyAnnouncement.textContent = "Copied all meeting minutes to clipboard.";
+        } catch (_) {
+          showNotesFeedback("Clipboard blocked");
+        }
+      });
+
+      clearNotesBtn.addEventListener("click", function () {
+        if (notesStore.length === 0) {
+          showNotesFeedback("No notes to clear");
+          return;
+        }
+        if (clearNotesBtn.getAttribute("data-armed") !== "true") {
+          clearNotesBtn.setAttribute("data-armed", "true");
+          clearNotesLabel.textContent = "Confirm?";
+          if (clearNotesArmTimer) {
+            clearTimeout(clearNotesArmTimer);
+          }
+          clearNotesArmTimer = setTimeout(function () {
+            clearNotesBtn.setAttribute("data-armed", "false");
+            clearNotesLabel.textContent = "Clear";
+          }, 3000);
+          return;
+        }
+        if (clearNotesArmTimer) {
+          clearTimeout(clearNotesArmTimer);
+        }
+        clearNotesBtn.setAttribute("data-armed", "false");
+        clearNotesLabel.textContent = "Clear";
+        sendCommand({ action: "clear_notes" });
+      });
+
+      connectWebSocket();
+    })();
+  </script>
+</body>
+</html>
