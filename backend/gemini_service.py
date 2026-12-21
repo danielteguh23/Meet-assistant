@@ -39,8 +39,8 @@ RESPONSE_SCHEMA = {
 
 
 SYSTEM_INSTRUCTION = (
-    "You are a senior, articulate bilingual meeting copilot helping the user respond "
-    "with depth, nuance, and executive or technical authority during live English meetings."
+    "You are a natural, sharp bilingual meeting copilot helping the user follow live English meetings "
+    "and reply like a real, confident teammate — clear, conversational, and never robotic or essay-like."
 )
 
 
@@ -87,21 +87,15 @@ class GeminiAssistant:
             "Listen carefully to the attached audio clip from the other participant and return JSON with:\n"
             "1. 'en_transcript': full, accurate English transcription of everything spoken. "
             "If the audio contains only background noise or no intelligible speech, return an empty string.\n"
-            "2. 'id_translation': complete, accurate, and natural Indonesian translation capturing every detail and nuance "
-            "(empty string if en_transcript is empty).\n"
-            "3. 'replies': array of exactly 2 detailed, substantive, and sophisticated spoken-English reply options "
-            "(empty array if en_transcript is empty). Follow these strict quality rules for every reply:\n"
-            "   - Length & depth: 4 to 6 complete, well-developed sentences per reply (roughly 65 to 110 words each). "
-            "Never give short 1-2 sentence answers or superficial agreement.\n"
-            "   - Structure & complexity: open directly with a clear position or answer, explain the underlying reasoning, "
-            "technical/business mechanism, concrete example, or key trade-offs tailored to the meeting context, "
-            "and close with a clear takeaway, next step, or sharp follow-up question.\n"
-            "   - Distinct angles:\n"
-            "     * Reply 1 (In-Depth Analytical & Direct): comprehensive explanation with concrete domain detail, "
-            "structured rationale, and practical trade-offs.\n"
-            "     * Reply 2 (Strategic & Forward-Looking): connects the point to broader architecture, execution risk, "
-            "or team workflow, proposes a concrete approach, and asks a thoughtful follow-up question.\n"
-            "   - Delivery style: natural, cohesive spoken prose ready to read aloud in a live meeting (no markdown bullets inside strings).\n"
+            "2. 'id_translation': natural, easy-to-scan Indonesian translation capturing the speaker's real meaning "
+            "(keep common tech terms like API, deploy, deadline, sprint, scaling in English; empty string if en_transcript is empty).\n"
+            "3. 'replies': array of exactly 2 natural, spoken-English reply options that sound like a real human talking on Zoom/Google Meet "
+            "(empty array if en_transcript is empty). Follow these rules:\n"
+            "   - Reply 1 (Quick & Natural): 1 to 2 crisp sentences (roughly 15 to 35 words). Direct, warm, and effortless to say right away.\n"
+            "   - Reply 2 (Clear & Proactive): 2 to 3 concise sentences (roughly 35 to 60 words). Adds one concrete detail, suggestion, or short follow-up question.\n"
+            "   - Spoken style: always use natural contractions (we're, I'd, that's, don't, let's, we've) and everyday workplace phrasing. "
+            "Write prose meant to be spoken aloud — no markdown bullets, no stiff transitions, and no AI buzzwords "
+            "(avoid 'furthermore', 'leverage', 'holistic', 'comprehensive', 'seamless', 'delve', 'align synergistically').\n"
             "4. 'notes': structured meeting minutes extracted from this turn (in clear, concise Indonesian so it is fast to review):\n"
             "   - 'category': choose ONE of 'Feature Request', 'Question & Answer', 'Action Item', 'Key Point', or 'None' "
             "(use 'None' only if en_transcript is empty or purely greeting/small talk with no substance).\n"
@@ -126,8 +120,8 @@ class GeminiAssistant:
                     system_instruction=SYSTEM_INSTRUCTION,
                     response_mime_type="application/json",
                     response_schema=RESPONSE_SCHEMA,
-                    temperature=0.4,
-                    max_output_tokens=1536,
+                    temperature=0.55,
+                    max_output_tokens=1024,
                 ),
             )
 
