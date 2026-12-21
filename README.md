@@ -1,62 +1,82 @@
 # Meet Assistant
 
-Asisten meeting lokal untuk Windows yang menangkap output audio sistem secara langsung melalui WASAPI Loopback, mendeteksi jeda bicara lawan bicara, lalu menampilkan transkrip bahasa Inggris, terjemahan bahasa Indonesia, dan dua opsi balasan bahasa Inggris melalui Gemini API.
+A lightweight local Windows meeting assistant that captures system audio output via **WASAPI Loopback**, detects speaker pauses, and uses the **Gemini API** to display real-time English transcripts, natural Indonesian translations, two suggested English replies, and automatic meeting minutes.
 
-## Prasyarat
+## Features
 
-- Windows 10 atau Windows 11 (diperlukan untuk perangkat audio WASAPI Loopback)
-- Python 3.11 atau versi lebih baru
-- API key aktif dari Google AI Studio (`GEMINI_API_KEY`)
+- **System Audio Capture (WASAPI Loopback):** Captures meeting audio from your default Windows output device (Zoom, Google Meet, Microsoft Teams, Discord, etc.) without virtual audio cables.
+- **Voice Activity Detection (VAD):** Detects speech pauses automatically before sending audio to Gemini for fast, responsive updates.
+- **Real-Time Translation & Reply Suggestions:** Displays the original English transcript, Indonesian translation, and two context-aware English reply options with one-click copy.
+- **Automatic Meeting Minutes (*Notulen*):** Logs questions with summarized answers, feature requests, action items, and key points automatically. Add notes manually, copy all as Markdown, or export to `.md`.
+- **Slate Glass Floating Overlay:** Transparent, always-on-top desktop window (`pywebview` + WebView2) styled with a minimalist dark/light Slate Glass UI.
+- **Hidden from Screen Share:** Uses the Windows `WDA_EXCLUDEFROMCAPTURE` API so the overlay stays invisible during screen sharing or recording (Zoom, Google Meet, Teams, Discord, OBS).
 
-## Instalasi
+## Prerequisites
 
-1. Buka PowerShell di folder proyek `meet-assistant`, lalu buat dan aktifkan virtual environment (`venv`):
+- Windows 10 or Windows 11 (required for WASAPI Loopback and `WDA_EXCLUDEFROMCAPTURE`)
+- Python 3.11 or newer
+- A valid Gemini API key from Google AI Studio (`GEMINI_API_KEY`)
+
+## Installation
+
+1. Clone the repository and open PowerShell in the project folder:
+
+   ```powershell
+   git clone https://github.com/danielteguh23/Meet-assistant.git
+   cd Meet-assistant
+   ```
+
+2. Create and activate a virtual environment:
 
    ```powershell
    python -m venv venv
    .\venv\Scripts\Activate.ps1
    ```
 
-2. Instal seluruh dependensi Python:
+3. Install Python dependencies:
 
    ```powershell
    pip install -r requirements.txt
    ```
 
-3. Salin `.env.example` menjadi `.env` (jika belum ada), lalu isi `GEMINI_API_KEY` dengan kunci API milik Anda:
+4. Copy `.env.example` to `.env` and add your Gemini API key:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-   Isi file `.env`:
+   Edit `.env`:
 
    ```env
-   GEMINI_API_KEY=isi_api_key_gemini_anda_di_sini
+   GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
-## Menjalankan Aplikasi
+## Usage
 
-Jalankan aplikasi dari root folder proyek menggunakan perintah berikut:
+Run the desktop overlay from the project root:
 
 ```powershell
 python -m backend.main
 ```
 
-Perintah tersebut akan membuka jendela overlay desktop **Meet Assistant Overlay** secara langsung di atas aplikasi meeting dengan pengaturan bawaan:
+This launches the **Meet Assistant Overlay** window directly on top of your meeting app with:
 
-- **Tersembunyi saat Screen Share**: Menggunakan Windows API `WDA_EXCLUDEFROMCAPTURE` sehingga jendela overlay tidak ikut terekam atau terlihat saat Anda melakukan *screen share* di Zoom, Google Meet, Microsoft Teams, Discord, atau OBS.
-- **Transparan & Always on Top**: Jendela tampil sedikit transparan (default `85%`, dapat diatur `45% - 100%` lewat slider **Window Opacity** di menu **Settings**) dan otomatis berada di lapisan paling atas tanpa memerlukan PowerToys.
+- **Screen-share protection enabled** (`Share: Hidden`)
+- **Always-on-top & transparent** (`85%` default opacity, adjustable from `45%` to `100%` in **Settings**)
 
-Jika Anda ingin menjalankan server tanpa jendela desktop (untuk dibuka di browser biasa di `http://127.0.0.1:8000`), gunakan:
+To run in headless/server-only mode and open the UI in a regular browser at `http://127.0.0.1:8000`:
 
 ```powershell
 python -m backend.main --server-only
 ```
 
-## Kontrol Antarmuka
+## UI Controls
 
-- **Live Feed / Notulen**: Tab **Live Feed** menampilkan transkrip dan opsi balasan secara real-time, sedangkan tab **Notulen** mencatat otomatis setiap pertanyaan beserta ringkasan jawabannya, permintaan fitur dari klien, dan poin keputusan penting (bisa ditambah manual, disalin ke clipboard lewat **Copy All**, atau diunduh sebagai file Markdown lewat **Export .md**).
-- **Pause / Resume**: Menjeda atau melanjutkan penangkapan audio sistem tanpa menutup koneksi.
-- **Settings**: Membuka panel pengaturan untuk mengubah *Meeting Context*, menyesuaikan sensitivitas *Volume Threshold*, mengatur transparansi *Window Opacity*, mengaktifkan/menonaktifkan proteksi *Share: Hidden*, mengganti tema gelap atau terang, dan menghapus riwayat percakapan (*Clear*).
-- **Kartu Percakapan**: Klik salah satu dari dua tombol opsi balasan bahasa Inggris untuk langsung menyalin kalimat tersebut ke clipboard.
+- **Live Feed / Notulen:** Switch between real-time transcripts with reply suggestions and auto-recorded meeting minutes (with **Copy All**, **Export .md**, collapsible **Add Manual Note**, and two-step **Clear** confirmation).
+- **Pause / Resume:** Pause or resume system audio capture without closing the WebSocket connection.
+- **Settings:** Adjust **Meeting Context**, **Volume Threshold** (VAD sensitivity), **Window Opacity**, **Share: Hidden / Visible** toggle, **Dark / Light** theme, and **Clear Feed**.
+- **Reply Cards:** Click either suggested English reply button to copy it directly to your clipboard.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
