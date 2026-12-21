@@ -1,6 +1,14 @@
 # Meet Assistant
 
+![Meet Assistant Thumbnail](assets/thumbnail.jpg)
+
 A lightweight local Windows meeting assistant that captures system audio output via **WASAPI Loopback**, detects speaker pauses, and uses the **Gemini API** to display real-time English transcripts, natural Indonesian translations, two suggested English replies, and automatic meeting minutes.
+
+## Demo
+
+![Meet Assistant Live Demo](assets/demo.gif)
+
+Watch the full-resolution clip: [demo.mp4](assets/demo.mp4)
 
 ## Features
 
